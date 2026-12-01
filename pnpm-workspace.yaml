@@ -2,3 +2,8 @@ onlyBuiltDependencies:
   - '@tailwindcss/oxide'
   - sharp
   - unrs-resolver
+
+overrides:
+  # GHSA-ghv9-86vm-4v8m (cross-spawn command injection). Parent eslint@9 declares ^7.0.6, so this pins the fixed 7.1.0 (7.1.1/7.1.2 are under 3 days old).
+  # Remove once the parent (eslint) requires cross-spawn >=7.1.0 itself.
+  cross-spawn@^7.0.6: 7.1.0
