@@ -1,0 +1,41 @@
+name: CI
+
+# 依存の取得とビルド（next build。型検査を含む）を PR と main への push で回す。
+# lint は回さない（package.json の lint は next lint で、今の Next.js にはこのコマンドが無い）。
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 同一 ref の実行が重なったら古い方をキャンセル。
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# checkout に要る読み取り権限だけにする（リポジトリの既定の権限に頼らない）。
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # packageManager フィールド（pnpm@10.33.2）を尊重して pnpm を用意。
+      # pnpm 11 では pnpm-workspace.yaml の onlyBuiltDependencies（pnpm 10 形式）で install が止まる。
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # lockfile を固定して再現性を担保。
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # next build は型検査も行う。
+      - name: Build
+        run: pnpm build
