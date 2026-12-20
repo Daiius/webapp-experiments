@@ -20,3 +20,8 @@ minimumReleaseAgeExclude:
   - '@next/swc-linux-x64-musl@16.5.2'
   - '@next/swc-win32-arm64-msvc@16.5.2'
   - '@next/swc-win32-x64-msvc@16.5.2'
+
+# GHSA-3924-r96c-gp9w（dependabot #151）: minimatch 11.0.6〜11.0.9 の脆弱性を 11.0.10 で直すための上書き。
+# 親の @typescript-eslint/typescript-estree が minimatch >=11.0.10 を使うようになったら外す。
+overrides:
+  'minimatch@>=11.0.6 <11.0.10': 11.0.10
